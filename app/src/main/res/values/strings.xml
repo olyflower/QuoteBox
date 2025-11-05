@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">QuoteBox</string>
+
+    <!-- MainActivity -->
+    <string name="welcome_text">Welcome to QuoteBox!</string>
+    <string name="hint_enter_name">Enter your name</string>
+    <string name="toast_quote">Here is your quote, %1$s!</string>
+    <string name="quote_default">Tap the button to get a quote</string>
+    <string name="button_get_quote">Get Quote</string>
+    <string name="button_options">Quote Options</string>
+    <string name="add_to_favorites">Add to Favorite</string>
+    <string name="added_to_favorites">Added to Favorite</string>
+
+    <!-- OptionsActivity -->
+    <string name="category_choice">Select a quote by author:</string>
+    <string name="author_albert_einstein">Albert Einstein</string>
+    <string name="author_confucius">Confucius</string>
+    <string name="author_maya_angelou">Maya Angelou</string>
+    <string name="author_oscar_wilde">Oscar Wilde</string>
+    <string name="author_mark_twain">Mark Twain</string>
+    <string name="author_marcus_aurelius">Marcus Aurelius</string>
+    <string name="author_steve_jobs">Steve Jobs</string>
+    <string name="button_save_options">Save options</string>
+    <string name="button_no_options">No options selected, defaults applied</string>
+    <string name="author_saved">Author saved: %1$s</string>
+
+    <!-- NavBar Fragment -->
+    <string name="home">Home</string>
+    <string name="favorites">Favorites</string>
+
+    <!-- Favorites Fragment -->
+    <string name="keep_favorite">Keep</string>
+    <string name="delete_favorite">Delete</string>
+    <string name="no_favorites">You have no quotes yet</string>
+    <string name="removed_from_favorites">Removed from favorites</string>
+
+    <!-- Errors -->
+    <string name="error_loading">Error loading: %1$s</string>
+    <string name="error">Error</string>
+
+</resources>

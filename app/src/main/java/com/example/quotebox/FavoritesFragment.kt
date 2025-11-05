@@ -1,0 +1,98 @@
+package com.example.quotebox
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.example.quotebox.viewmodel.MainViewModel
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.quotebox.model.Quote
+import kotlinx.coroutines.launch
+
+class FavoritesFragment : DialogFragment() {
+
+    private val viewModel: MainViewModel by activityViewModels()
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val view = inflater.inflate(R.layout.fragment_favorites, container, false)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+        return view
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.savedQuotes.collect { quotesList ->
+                setupAdapter(recyclerView, quotesList)
+            }
+        }
+    }
+
+    private fun setupAdapter(recyclerView: RecyclerView, quotes: List<Quote>) {
+        recyclerView.adapter = FavoritesAdapter(quotes) { selectedQuote ->
+            val detailFragment = FavoriteDetailFragment(selectedQuote)
+            detailFragment.show(parentFragmentManager, "FavoriteDetailFragment")
+        }
+    }
+}
+
+//package com.example.quotebox
+//
+//import android.os.Bundle
+//import android.view.LayoutInflater
+//import android.view.View
+//import android.view.ViewGroup
+//import androidx.fragment.app.DialogFragment
+//import androidx.recyclerview.widget.LinearLayoutManager
+//import androidx.recyclerview.widget.RecyclerView
+//import com.example.quotebox.model.Quote
+//import com.example.quotebox.provider.FavoritesManager
+//
+//class FavoritesFragment : DialogFragment() {
+//
+//    private lateinit var favoriteQuotes: List<Quote>
+//
+//    override fun onCreate(savedInstanceState: Bundle?) {
+//        super.onCreate(savedInstanceState)
+//        favoriteQuotes = FavoritesManager.getFavorites()
+//    }
+//
+//    override fun onCreateView(
+//        inflater: LayoutInflater, container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View? {
+//        val view = inflater.inflate(R.layout.fragment_favorites, container, false)
+//        val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
+//        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+//
+//        setupAdapter(recyclerView)
+//
+//        return view
+//    }
+//
+//    private fun setupAdapter(recyclerView: RecyclerView) {
+//        recyclerView.adapter = FavoritesAdapter(favoriteQuotes) { selectedQuote ->
+//            val detailFragment = FavoriteDetailFragment(selectedQuote) {
+//                updateFavoritesList(recyclerView)
+//            }
+//            detailFragment.show(parentFragmentManager, "FavoriteDetailFragment")
+//        }
+//    }
+//
+//    private fun updateFavoritesList(recyclerView: RecyclerView) {
+//        favoriteQuotes = FavoritesManager.getFavorites()
+//        setupAdapter(recyclerView)
+//    }
+//}
