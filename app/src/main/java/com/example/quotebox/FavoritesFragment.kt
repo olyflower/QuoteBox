@@ -10,12 +10,19 @@ import com.example.quotebox.viewmodel.MainViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.quotebox.model.Quote
 import kotlinx.coroutines.launch
+
+
+/**
+ * Fragment that displays the list of favorite quotes.
+ * Uses a RecyclerView with FavoritesAdapter to show quotes.
+ * Opens FavoriteDetailFragment when a quote is selected.
+ */
 
 class FavoritesFragment : DialogFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
+    private lateinit var adapter: FavoritesAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -25,25 +32,23 @@ class FavoritesFragment : DialogFragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
+        adapter = FavoritesAdapter(mutableListOf()) { selectedQuote ->
+            val detailFragment = FavoriteDetailFragment(selectedQuote)
+            detailFragment.show(parentFragmentManager, "FavoriteDetailFragment")
+        }
+
+        recyclerView.adapter = adapter
+
         return view
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.rvFavorites)
-
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.savedQuotes.collect { quotesList ->
-                setupAdapter(recyclerView, quotesList)
+                adapter.updateData(quotesList.toMutableList())
             }
-        }
-    }
-
-    private fun setupAdapter(recyclerView: RecyclerView, quotes: List<Quote>) {
-        recyclerView.adapter = FavoritesAdapter(quotes) { selectedQuote ->
-            val detailFragment = FavoriteDetailFragment(selectedQuote)
-            detailFragment.show(parentFragmentManager, "FavoriteDetailFragment")
         }
     }
 }

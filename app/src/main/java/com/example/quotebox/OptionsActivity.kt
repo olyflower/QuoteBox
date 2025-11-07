@@ -6,6 +6,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.quotebox.databinding.ActivityOptionsBinding
 
+
+/**
+ * OptionsActivity — activity responsible for selecting a preferred author.
+ * Handles:
+ * - saving the selected author and returning it to MainActivity;
+ * - defaulting to a random author if no selection is made;
+ * - showing a Toast message to confirm the selection or notify that no option was chosen.
+ */
 class OptionsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOptionsBinding

@@ -7,10 +7,22 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.asLiveData
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.example.quotebox.databinding.ActivityMainBinding
 import com.example.quotebox.provider.AppPreferences
 import com.example.quotebox.viewmodel.MainViewModel
+
+
+/**
+ * MainActivity — the main activity of the QuoteBox application.
+ * Responsible for:
+ * - displaying a random or selected quote based on user input or selected author;
+ * - showing a loading indicator while fetching quotes;
+ * - saving quotes to the favorites list;
+ * - navigating to the settings screen (OptionsActivity).
+ */
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -47,14 +59,40 @@ class MainActivity : AppCompatActivity() {
         binding.tvQuote.visibility = View.GONE
         binding.tvAuthor.visibility = View.GONE
         binding.btnFavorite.visibility = View.GONE
+        binding.btnFavorite.visibility = View.GONE
 
-        viewModel.currentQuote.asLiveData().observe(this) { quote ->
-            quote?.let {
-                binding.tvQuote.text = it.quote
-                binding.tvAuthor.text = it.author
-                binding.tvQuote.visibility = View.VISIBLE
-                binding.tvAuthor.visibility = View.VISIBLE
-                binding.btnFavorite.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            kotlinx.coroutines.flow.combine(
+                viewModel.isLoading,
+                viewModel.currentQuote,
+                viewModel.error
+            ) { isLoading, quote, error ->
+                Triple(isLoading, quote, error)
+            }.collect { (isLoading, quote, error) ->
+                binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+
+                when {
+                    error != null -> {
+                        Toast.makeText(this@MainActivity, error, Toast.LENGTH_LONG).show()
+                        binding.tvQuote.visibility = View.GONE
+                        binding.tvAuthor.visibility = View.GONE
+                        binding.btnFavorite.visibility = View.GONE
+                    }
+
+                    !isLoading && quote != null -> {
+                        binding.tvQuote.text = quote.quote
+                        binding.tvAuthor.text = quote.author
+                        binding.tvQuote.visibility = View.VISIBLE
+                        binding.tvAuthor.visibility = View.VISIBLE
+                        binding.btnFavorite.visibility = View.VISIBLE
+                    }
+
+                    else -> {
+                        binding.tvQuote.visibility = View.GONE
+                        binding.tvAuthor.visibility = View.GONE
+                        binding.btnFavorite.visibility = View.GONE
+                    }
+                }
             }
         }
 
@@ -70,24 +108,25 @@ class MainActivity : AppCompatActivity() {
             binding.btnFavorite.setImageResource(R.drawable.outline_bookmark_heart_24)
         }
 
-        viewModel.error.asLiveData().observe(this) { errorMsg ->
-            errorMsg?.let {
-                Toast.makeText(
-                    this,
-                    "${getString(R.string.error)}: $it",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-
         binding.btnGetQuote.setOnClickListener {
             val enteredText = binding.etUserName.text.toString()
-            val displayName = enteredText.ifEmpty { "User" }
+
+            val displayName = when {
+                enteredText.isEmpty() -> "User"
+                !enteredText.matches(Regex("^[a-zA-Z]+$")) -> {
+                    Toast.makeText(
+                        this,
+                        "Name must contain only English letters",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
+                else -> enteredText
+            }
 
             AppPreferences.saveUserName(enteredText)
 
-            binding.tvQuote.visibility = View.GONE
-            binding.tvAuthor.visibility = View.GONE
             binding.tvGreeting.visibility = View.GONE
 
             viewModel.fetchRandomQuote()

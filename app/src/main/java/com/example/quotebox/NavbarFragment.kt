@@ -14,6 +14,12 @@ import com.example.quotebox.viewmodel.MainViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/**
+ * NavbarFragment — fragment responsible for the bottom navigation bar.
+ * Handles:
+ * - navigating to the main screen (MainActivity) when the Home icon is clicked;
+ * - opening the FavoritesFragment when the Favorites icon is clicked,
+ */
 
 class NavbarFragment : Fragment() {
 
