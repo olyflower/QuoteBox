@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.example.quotebox.databinding.ActivityMainBinding
 import com.example.quotebox.provider.AppPreferences
+import com.example.quotebox.utils.ValidationUtils
 import com.example.quotebox.viewmodel.MainViewModel
 
 
@@ -111,19 +112,15 @@ class MainActivity : AppCompatActivity() {
         binding.btnGetQuote.setOnClickListener {
             val enteredText = binding.etUserName.text.toString()
 
-            val displayName = when {
-                enteredText.isEmpty() -> "User"
-                !enteredText.matches(Regex("^[a-zA-Z]+$")) -> {
-                    Toast.makeText(
-                        this,
-                        "Name must contain only English letters",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return@setOnClickListener
-                }
-
-                else -> enteredText
+            if (!ValidationUtils.isValidName(enteredText)) {
+                Toast.makeText(
+                    this,
+                    "Name must contain only English letters",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
             }
+            val displayName = enteredText.ifEmpty { "User" }
 
             AppPreferences.saveUserName(enteredText)
 
